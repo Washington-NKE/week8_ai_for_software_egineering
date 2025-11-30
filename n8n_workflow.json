@@ -1,0 +1,93 @@
+{
+  "name": "Eagle Eye Quality Control",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Start",
+      "type": "n8n-nodes-base.start",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Simulate Camera Input\nconst status = Math.random() > 0.3 ? 'PASS' : 'FAIL';\nconst confidence = (Math.random() * (0.99 - 0.85) + 0.85).toFixed(2);\n\nreturn {\n  json: {\n    item_id: \"GEAR-BOX-2025\",\n    quality_status: status,\n    ai_confidence: parseFloat(confidence),\n    timestamp: new Date().toISOString()\n  }\n};"
+      },
+      "name": "Simulate Camera",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json[\"quality_status\"]}}",
+              "value2": "FAIL"
+            }
+          ]
+        }
+      },
+      "name": "Check Quality",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [650, 300]
+    },
+    {
+      "parameters": {},
+      "name": "SEND_SLACK_ALERT",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 200]
+    },
+    {
+      "parameters": {},
+      "name": "LOG_DATABASE",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [900, 400]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Simulate Camera",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simulate Camera": {
+      "main": [
+        [
+          {
+            "node": "Check Quality",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Quality": {
+      "main": [
+        [
+          {
+            "node": "SEND_SLACK_ALERT",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "LOG_DATABASE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
